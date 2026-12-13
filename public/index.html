@@ -65,13 +65,13 @@
   </section>
 
   <section id="gamePanel" class="panel hidden"><div class="game-heading"><div><div class="section-tag">ARCADE / PLAYSTATION</div><h2 id="gameModeTitle">Play Tekken 3</h2></div><button class="back" id="exitGameBtn">EXIT GAME</button></div>
-    <div class="file-grid asset-grid"><div class="file-picker"><span>ARCADE GAME</span><small id="gameAssetName">Game asset not loaded</small></div><div class="file-picker"><span>PLAYSTATION BIOS</span><small id="biosAssetName">BIOS not loaded</small></div></div>
-    <div class="game-toolbar"><button class="primary" id="loadGameBtn">LOAD GAME</button><span id="gameStatus">Game integration will be completed in the final stage.</span></div><div class="emulator-wrap"><div id="game"></div><video id="remoteVideo" class="remote-video hidden" autoplay playsinline></video><div class="emulator-placeholder" id="emulatorPlaceholder"><span>READY PLAYER ONE?</span><small>The arcade game will appear here after game integration.</small></div></div>
+    <div class="file-grid asset-grid"><div class="file-picker"><span>TEKKEN 3 GAME FILES</span><input id="gameFilesInput" type="file" accept=".cue,.bin,.chd,.zip" multiple><small id="gameAssetName">Select the .cue file and all 3 .bin tracks together.</small></div><div class="file-picker"><span>PLAYSTATION BIOS (OPTIONAL)</span><input id="biosFileInput" type="file" accept=".bin,.rom"><small id="biosAssetName">Choose your own SCPH1001.BIN if you have it.</small></div></div>
+    <div class="game-toolbar"><button class="primary" id="loadGameBtn">LOAD TEKKEN 3</button><span id="gameStatus">Choose your game files from this Mac. Files stay in your browser and are not uploaded to the website.</span></div><div class="emulator-wrap"><div id="game"></div><video id="remoteVideo" class="remote-video hidden" autoplay playsinline></video><div class="emulator-placeholder" id="emulatorPlaceholder"><span>READY PLAYER ONE?</span><small>The arcade game will appear here after game integration.</small></div></div>
     <div class="controls-panel"><div><div class="section-tag">PLAYER CONTROLS</div><h3>Keyboard layout</h3><p>Control preferences can be set here. Final key mapping will be tested after the game is integrated.</p></div><div class="control-columns"><div><b>PLAYER 1 · HOST</b><div id="p1Controls" class="control-list"></div></div><div><b>PLAYER 2 · GUEST</b><div id="p2Controls" class="control-list"></div></div></div><button class="secondary" id="saveControlsBtn">SAVE CONTROL PREFERENCES</button></div>
   </section>
 
   <footer class="site-footer"><span>TEKKEN 3 ONLINE</span><span>COMMUNITY ARCADE PROJECT</span><span>BUILT FOR THE FIGHTERS</span></footer>
-  <script src="./config.js"></script><script src="./app.js"></script>
+  <script src="./config.js"></script><script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script src="./app.js"></script>
   <script>
     const $id = id => document.getElementById(id);
     $id('soloModeTile').addEventListener('click', () => $id('soloBtn').click());
