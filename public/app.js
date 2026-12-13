@@ -179,7 +179,8 @@ async function loadEmulator(){
       'window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";' +
       'window.EJS_startOnLoaded=true;' +
       'window.EJS_gameName="Tekken 3";' +
-      'window.EJS_onGameStart=function(){parent.postMessage({type:"tekken-emulator-ready"},"*")};' +
+      'window.EJS_ready=function(){parent.postMessage({type:"tekken-emulator-ready",stage:"ready"},"*")};' +
+      'window.EJS_onGameStart=function(){parent.postMessage({type:"tekken-emulator-ready",stage:"started"},"*")};' +
       '<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
 
     frame.addEventListener("load", () => {
@@ -199,7 +200,11 @@ let activeBiosUrl = null;
 function onEmulatorMessage(event){
   if(event.source !== $("game").querySelector("iframe")?.contentWindow) return;
   if(event.data?.type !== "tekken-emulator-ready") return;
-  $("gameStatus").textContent = "Emulator reports that the game has started.";
+  if(event.data.stage === "ready"){
+    $("gameStatus").textContent = "Emulator ready. Start the game from the emulator screen.";
+    return;
+  }
+  $("gameStatus").textContent = "Game started in the emulator.";
   $("emulatorPlaceholder").classList.add("hidden");
   const frame = $("game").querySelector("iframe");
   if(role === "host" && matchStarted) waitForCanvasAndStream(frame, 0);
