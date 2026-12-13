@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.DS_Store
+.env*
+*.rom
+*.bin
+*.cue
+*.iso
+*.chd
+*.pbp
