@@ -147,7 +147,7 @@ async function loadEmulator(){
     const frame = document.createElement("iframe");
     frame.allow = "autoplay; fullscreen; gamepad";
     frame.title = "Tekken 3 PlayStation emulator";
-    const src = '<!doctype html><html><head><meta charset="utf-8"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game" style="width:100%;height:100%"></div><script>window.EJS_player="#game";window.EJS_core="psx";window.EJS_gameUrl='+JSON.stringify(activeGameUrl)+';window.EJS_biosUrl='+JSON.stringify(biosUrl)+';window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;window.EJS_gameName="Tekken 3";<\\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\\/script></body></html>';
+    const src = '<!doctype html><html><head><meta charset="utf-8"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game" style="width:100%;height:100%"></div><script>window.EJS_player="#game";window.EJS_core="psx";window.EJS_gameUrl='+JSON.stringify(activeGameUrl)+';window.EJS_biosUrl='+JSON.stringify(biosUrl)+';window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;window.EJS_gameName="Tekken 3";<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
     $("game").replaceChildren(frame);
     $("remoteVideo").classList.add("hidden");
     frame.srcdoc = src;
