@@ -9,3 +9,38 @@
 @media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) 310px;gap:15px}.featured-info{padding:24px 20px}.featured-info h2{font-size:36px}.featured-art{padding:22px}.art-title{font-size:56px}.art-title strong{font-size:105px}}
 @media(max-width:780px){.top-center{display:none}.layout{grid-template-columns:1fr;padding-top:24px}.lobby-sidebar{min-height:0}.featured-card{min-height:260px}.featured-art{min-height:260px}.welcome-row{align-items:center}.season-mark{display:none}.site-footer{gap:10px;flex-wrap:wrap}.chat-placeholder{min-height:300px}}
 @media(max-width:520px){.topbar{height:62px}.status-pill{display:none}.welcome-row h1{font-size:42px}.featured-card{grid-template-columns:1fr}.featured-art{min-height:210px}.art-title{margin-top:28px;font-size:51px}.art-title strong{font-size:94px}.featured-info{padding:22px}.featured-info h2{margin-top:13px}.feature-meta{flex-wrap:wrap}.section-heading h2{font-size:24px}.mode-tile{padding:11px}.mode-number{width:28px}.mode-symbol{width:35px}.mode-text small{max-width:210px;line-height:1.5}.players,.file-grid,.control-columns{grid-template-columns:1fr}.room-actions{flex-direction:column;align-items:stretch}.room-actions .join-row{max-width:none}.invite-row{flex-direction:column}.emulator-wrap,#game,#game iframe{min-height:300px}.site-footer{justify-content:center}.site-footer span{width:100%;text-align:center}}
+
+
+/* Approved cinematic Tekken arcade visual direction */
+:root{--bg:#070607;--panel:#100d0e;--panel2:#171112;--line:#492326;--red:#ed171f;--gold:#f4b942;--muted:#a6a0a2}
+body{background:radial-gradient(ellipse at 22% 38%,#65101855 0,transparent 42%),radial-gradient(ellipse at 78% 75%,#7b111b30 0,transparent 36%),linear-gradient(115deg,#090607,#13090b 55%,#080607)}
+.bg-grid{opacity:.08;background-size:42px 42px}.bg-glow{background:#ed172b35;filter:blur(125px)}
+.topbar{height:78px;border-bottom:2px solid #e51b25;background:#080607ed}
+.brand-mark{background:#ed171f;box-shadow:4px 4px 0 #5c1017}
+.top-center{color:#ff3440}.status-pill{border-color:#7a4b20;color:#f4c15c}.status-pill i{background:#f4b942;box-shadow:0 0 12px #f4b942}
+.layout{max-width:1540px;grid-template-columns:minmax(0,1fr) 365px;gap:28px;padding-top:34px}
+.welcome-row h1{font-size:clamp(42px,5.2vw,68px);text-shadow:0 4px 22px #000}.welcome-row h1 em{color:#ff2631}
+.featured-card{border:1px solid #a72a31;box-shadow:0 0 0 1px #4d1118,0 18px 55px #0009;min-height:315px;background:linear-gradient(110deg,#1b0b0e,#0b0809)}
+.featured-art{background:radial-gradient(ellipse at 48% 42%,#f04a27 0,#a71922 28%,#451018 57%,#12090c 82%),linear-gradient(135deg,#d31b24,#19090d)}
+.featured-art:before{background:linear-gradient(130deg,#ff2c1d22 0%,transparent 35%,#080609c9 100%),repeating-linear-gradient(115deg,transparent 0 20px,#ffffff0d 21px 22px)}
+.art-title{font-size:76px;text-shadow:3px 4px 0 #19070a,0 0 22px #ff4b2b66}.art-title strong{font-size:140px;color:#f8d99b}
+.featured-info h2{font-size:48px}.feature-status{color:#f4c15c}
+.primary,.small-primary{background:linear-gradient(180deg,#ff3039,#bd0914);box-shadow:0 5px 20px #e7192b55;border:1px solid #ff5960}
+.outline-button{border-color:#bd812b;color:#ffd477;background:#130d0d}
+.section-heading h2,.sidebar-top h2{font-size:31px}
+.mode-tile{background:linear-gradient(100deg,#191113,#0c0a0b);border-color:#49272b;min-height:72px}
+.mode-tile:hover{border-color:#f13a43;background:#241014;box-shadow:0 0 20px #e51b2520}
+.mode-symbol,.lobby-icon,.action-icon{color:#f4b942}
+.lobby-sidebar{border:1px solid #a72a31;background:linear-gradient(155deg,#171012,#0b090a);box-shadow:0 0 0 1px #4d1118,0 20px 60px #0008}
+.sidebar-top{border-left:4px solid #ed171f;padding-left:17px}
+.tab.active:after{background:#ed171f;height:3px;box-shadow:0 0 12px #ed171f}
+.player-profile{background:linear-gradient(100deg,#241216,#141012);border-color:#51252b}
+.profile-avatar{background:linear-gradient(145deg,#ed1b2b,#64111c)}
+.online-action,.join-box{border-color:#392126}
+.join-row input,.invite-row input{background:#090607;border-color:#543239}
+.join-button{background:linear-gradient(180deg,#ed202a,#a70c16)}
+.empty-rooms{border-color:#573239;background:#100c0d}
+.sidebar-note{background:#171012;border-left-color:#d49b3d}
+.site-footer{border-color:#5d1d24}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) 325px}}
+@media(max-width:780px){.layout{grid-template-columns:1fr}}
