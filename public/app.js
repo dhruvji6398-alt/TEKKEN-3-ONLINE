@@ -93,34 +93,76 @@ $("exitGameBtn").onclick = () => {
 };
 document.querySelectorAll("[data-back]").forEach(b => b.onclick = () => { if(socket) socket.close(); closePeer(); show("home"); });
 
-function loadEmulator(){
-  const cfg = window.TEKKEN_CONFIG || {};
-  if(!cfg.GAME_ASSET_URL){
-    $("gameStatus").textContent = "Arcade game asset is not configured by the site owner.";
-    $("gameAssetName").textContent = "Game asset unavailable";
-    $("biosAssetName").textContent = "BIOS unavailable";
+let selectedGameFiles = [];
+let selectedBiosFile = null;
+let activeGameUrl = null;
+
+$("gameFilesInput").addEventListener("change", e => {
+  selectedGameFiles = [...e.target.files];
+  const names = selectedGameFiles.map(f=>f.name);
+  $("gameAssetName").textContent = names.length ? names.join(", ") : "No game files selected";
+  $("gameStatus").textContent = names.length ? "Game files selected. Press LOAD TEKKEN 3." : "Select the .cue and all track .bin files.";
+});
+$("biosFileInput").addEventListener("change", e => {
+  selectedBiosFile = e.target.files[0] || null;
+  $("biosAssetName").textContent = selectedBiosFile ? selectedBiosFile.name : "No BIOS selected — emulator may use HLE";
+});
+
+async function loadEmulator(){
+  if(!selectedGameFiles.length){
+    $("gameStatus").textContent = "First select Tekken 3 .cue and all three .bin files (or one .chd/.zip file).";
     return;
   }
-  $("gameAssetName").textContent = cfg.GAME_ASSET_NAME || "Tekken 3";
-  $("biosAssetName").textContent = cfg.BIOS_ASSET_URL ? "Server BIOS configured" : "No BIOS URL configured";
-  $("gameStatus").textContent = "Loading game from arcade server…";
+  const cue = selectedGameFiles.find(f=>f.name.toLowerCase().endsWith(".cue"));
+  const chdOrZip = selectedGameFiles.find(f=>/\\.(chd|zip)$/i.test(f.name));
+  const bins = selectedGameFiles.filter(f=>f.name.toLowerCase().endsWith(".bin"));
+  if(cue && !bins.length){
+    $("gameStatus").textContent = "CUE found, but its BIN tracks are missing. Select the CUE and all BIN files together.";
+    return;
+  }
+  if(!cue && !chdOrZip){
+    $("gameStatus").textContent = "Select the .cue plus all .bin tracks, or a single .chd/.zip file.";
+    return;
+  }
+  $("loadGameBtn").disabled = true;
   $("emulatorPlaceholder").classList.remove("hidden");
-  $("emulatorPlaceholder").innerHTML = "<span>LOADING ARCADE</span><small>Downloading game data. First load may take a while.</small>";
-  const frame = document.createElement("iframe");
-  frame.allow = "autoplay; fullscreen; gamepad";
-  frame.title = "PlayStation emulator";
-  const src = '<!doctype html><html><head><meta charset="utf-8"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game"></div><script>window.EJS_player="#game";window.EJS_core="psx";window.EJS_gameUrl='+JSON.stringify(cfg.GAME_ASSET_URL)+';window.EJS_biosUrl='+JSON.stringify(cfg.BIOS_ASSET_URL || "")+';window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
-  $("game").replaceChildren(frame);
-  $("remoteVideo").classList.add("hidden");
-  frame.srcdoc = src;
-  frame.onload = () => {
-    $("gameStatus").textContent = "Emulator loaded. Waiting for game canvas…";
-    if(role === "host" && matchStarted) waitForCanvasAndStream(frame, 0);
-    else $("emulatorPlaceholder").classList.add("hidden");
-  };
+  $("emulatorPlaceholder").innerHTML = "<span>PREPARING GAME</span><small>Packaging your local disc files. This can take a little while…</small>";
+  try {
+    let gameFile = chdOrZip;
+    if(cue){
+      if(typeof JSZip === "undefined") throw new Error("Game packer did not load. Refresh the page and try again.");
+      const zip = new JSZip();
+      for(const file of selectedGameFiles) zip.file(file.name, file);
+      $("gameStatus").textContent = "Preparing local game package…";
+      gameFile = await zip.generateAsync({type:"blob",compression:"STORE"}, meta => {
+        $("gameStatus").textContent = "Preparing game package… " + Math.round(meta.percent) + "%";
+      });
+      gameFile = new File([gameFile], "Tekken 3 (USA).zip", {type:"application/zip"});
+    }
+    if(activeGameUrl) URL.revokeObjectURL(activeGameUrl);
+    activeGameUrl = URL.createObjectURL(gameFile);
+    const biosUrl = selectedBiosFile ? URL.createObjectURL(selectedBiosFile) : "";
+    $("gameStatus").textContent = "Starting PlayStation emulator…";
+    $("emulatorPlaceholder").innerHTML = "<span>LOADING TEKKEN 3</span><small>First startup may take a minute.</small>";
+    const frame = document.createElement("iframe");
+    frame.allow = "autoplay; fullscreen; gamepad";
+    frame.title = "Tekken 3 PlayStation emulator";
+    const src = '<!doctype html><html><head><meta charset="utf-8"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game" style="width:100%;height:100%"></div><script>window.EJS_player="#game";window.EJS_core="psx";window.EJS_gameUrl='+JSON.stringify(activeGameUrl)+';window.EJS_biosUrl='+JSON.stringify(biosUrl)+';window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;window.EJS_gameName="Tekken 3";<\\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\\/script></body></html>';
+    $("game").replaceChildren(frame);
+    $("remoteVideo").classList.add("hidden");
+    frame.srcdoc = src;
+    frame.onload = () => {
+      $("gameStatus").textContent = "Emulator started. If the game does not boot, check the BIOS and selected files.";
+      $("emulatorPlaceholder").classList.add("hidden");
+      if(role === "host" && matchStarted) waitForCanvasAndStream(frame, 0);
+    };
+  } catch(err) {
+    $("gameStatus").textContent = "Could not start game: " + err.message;
+    $("emulatorPlaceholder").innerHTML = "<span>GAME NOT STARTED</span><small>Check selected files and try again.</small>";
+  } finally {
+    $("loadGameBtn").disabled = false;
+  }
 }
-$("loadGameBtn").onclick = loadEmulator;
-
 function waitForCanvasAndStream(frame, attempts){
   if(role !== "host" || !guestConnected || !matchStarted || offerStarted) return;
   let canvas = null;
