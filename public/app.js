@@ -109,45 +109,65 @@ $("biosFileInput").addEventListener("change", e => {
 });
 
 async function loadEmulator(){
-  if(!selectedGameFiles.length){
-    $("gameStatus").textContent = "First select Tekken 3 .cue and all three .bin files (or one .chd/.zip file).";
+  const config = window.TEKKEN_CONFIG || {};
+  const hostedGameUrl = config.GAME_ASSET_URL || "";
+  const hostedBiosUrl = config.BIOS_ASSET_URL || "";
+  const useHostedGame = selectedGameFiles.length === 0 && Boolean(hostedGameUrl);
+
+  if(!selectedGameFiles.length && !useHostedGame){
+    $("gameStatus").textContent = "No hosted game is configured. Select your legally obtained .cue + .bin tracks, or a .chd/.zip file.";
     return;
   }
+
   const cue = selectedGameFiles.find(f=>f.name.toLowerCase().endsWith(".cue"));
-  const chdOrZip = selectedGameFiles.find(f=>/\\.(chd|zip)$/i.test(f.name));
+  const chdOrZip = selectedGameFiles.find(f=>/\.(chd|zip)$/i.test(f.name));
   const bins = selectedGameFiles.filter(f=>f.name.toLowerCase().endsWith(".bin"));
   if(cue && !bins.length){
     $("gameStatus").textContent = "CUE found, but its BIN tracks are missing. Select the CUE and all BIN files together.";
     return;
   }
-  if(!cue && !chdOrZip){
+  if(selectedGameFiles.length && !cue && !chdOrZip){
     $("gameStatus").textContent = "Select the .cue plus all .bin tracks, or a single .chd/.zip file.";
     return;
   }
   $("loadGameBtn").disabled = true;
   $("emulatorPlaceholder").classList.remove("hidden");
-  $("emulatorPlaceholder").innerHTML = "<span>PREPARING GAME</span><small>Packaging your local disc files. This can take a little while…</small>";
+  $("emulatorPlaceholder").innerHTML = useHostedGame
+    ? "<span>CHECKING LICENSED GAME SERVER</span><small>Verifying the configured game asset…</small>"
+    : "<span>PREPARING GAME</span><small>Packaging your local disc files. This can take a little while…</small>";
   try {
-    let gameFile = chdOrZip;
-    if(cue){
-      if(typeof JSZip === "undefined") throw new Error("Game packer did not load. Refresh the page and try again.");
-      const zip = new JSZip();
-      for(const file of selectedGameFiles) zip.file(file.name, file);
-      $("gameStatus").textContent = "Preparing local game package…";
-      gameFile = await zip.generateAsync({type:"blob",compression:"STORE"}, meta => {
-        $("gameStatus").textContent = "Preparing game package… " + Math.round(meta.percent) + "%";
-      });
-      gameFile = new File([gameFile], "Tekken 3 (USA).zip", {type:"application/zip"});
+    let gameUrl = hostedGameUrl;
+    if(useHostedGame){
+      const check = await fetch(hostedGameUrl, {method:"HEAD", mode:"cors", cache:"no-store"});
+      if(!check.ok) throw new Error("The hosted game asset returned HTTP " + check.status + ". Upload the authorized tekken3.chd file to the configured Cloudflare R2 bucket, then try again.");
+      if(hostedBiosUrl){
+        const biosCheck = await fetch(hostedBiosUrl, {method:"HEAD", mode:"cors", cache:"no-store"});
+        if(!biosCheck.ok) throw new Error("The configured BIOS asset returned HTTP " + biosCheck.status + ". Check the R2 object name or remove BIOS_ASSET_URL if you intend to use HLE.");
+      }
+      $("gameStatus").textContent = "Licensed game asset verified. Starting PlayStation emulator…";
+    } else {
+      let gameFile = chdOrZip;
+      if(cue){
+        if(typeof JSZip === "undefined") throw new Error("Game packer did not load. Refresh the page and try again.");
+        const zip = new JSZip();
+        for(const file of selectedGameFiles) zip.file(file.name, file);
+        $("gameStatus").textContent = "Preparing local game package…";
+        gameFile = await zip.generateAsync({type:"blob",compression:"STORE"}, meta => {
+          $("gameStatus").textContent = "Preparing game package… " + Math.round(meta.percent) + "%";
+        });
+        gameFile = new File([gameFile], "Tekken 3 (USA).zip", {type:"application/zip"});
+      }
+      if(activeGameUrl) URL.revokeObjectURL(activeGameUrl);
+      activeGameUrl = URL.createObjectURL(gameFile);
+      gameUrl = activeGameUrl;
     }
-    if(activeGameUrl) URL.revokeObjectURL(activeGameUrl);
-    activeGameUrl = URL.createObjectURL(gameFile);
-    const biosUrl = selectedBiosFile ? URL.createObjectURL(selectedBiosFile) : "";
+    const biosUrl = selectedBiosFile ? URL.createObjectURL(selectedBiosFile) : hostedBiosUrl;
     $("gameStatus").textContent = "Starting PlayStation emulator…";
     $("emulatorPlaceholder").innerHTML = "<span>LOADING TEKKEN 3</span><small>First startup may take a minute.</small>";
     const frame = document.createElement("iframe");
     frame.allow = "autoplay; fullscreen; gamepad";
     frame.title = "Tekken 3 PlayStation emulator";
-    const src = '<!doctype html><html><head><meta charset="utf-8"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game" style="width:100%;height:100%"></div><script>window.EJS_player="#game";window.EJS_core="psx";window.EJS_gameUrl='+JSON.stringify(activeGameUrl)+';window.EJS_biosUrl='+JSON.stringify(biosUrl)+';window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;window.EJS_gameName="Tekken 3";<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
+    const src = '<!doctype html><html><head><meta charset="utf-8"><style>html,body,#game{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head><body><div id="game" style="width:100%;height:100%"></div><script>window.EJS_player="#game";window.EJS_core="psx";window.EJS_gameUrl='+JSON.stringify(gameUrl)+';window.EJS_biosUrl='+JSON.stringify(biosUrl)+';window.EJS_pathtodata="https://cdn.emulatorjs.org/stable/data/";window.EJS_startOnLoaded=true;window.EJS_gameName="Tekken 3";<\/script><script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script></body></html>';
     $("game").replaceChildren(frame);
     $("remoteVideo").classList.add("hidden");
     frame.srcdoc = src;
